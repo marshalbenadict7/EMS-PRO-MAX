@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EMS PRO MAX</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#141e30,#243b55);
+min-height:100vh;
+overflow-x:hidden;
+transition:0.3s;
+}
+
+/* DARK MODE */
+
+.dark{
+background:#111 !important;
+color:white;
+}
+
+.dark .glass,
+.dark .table-box,
+.dark .modal-box{
+background:#1e1e1e !important;
+color:white;
+}
+
+.dark table{
+color:white;
+}
+
+.dark input{
+background:#333 !important;
+color:white !important;
+border:none;
+}
+
+.dark .sidebar{
+background:#000;
+}
+
+.dark .table-dark{
+background:#222 !important;
+}
+
+/* LOGIN */
+
+.login-page{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+padding:20px;
+}
+
+.glass{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+border-radius:20px;
+padding:30px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+color:white;
+}
+
+/* APP */
+
+.app{
+display:none;
+width:100%;
+}
+
+.main{
+display:flex;
+width:100%;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:240px;
+background:#0d6efd;
+min-height:100vh;
+padding:20px;
+position:fixed;
+left:0;
+top:0;
+overflow:auto;
+}
+
+.sidebar h2{
+color:white;
+text-align:center;
+margin-bottom:30px;
+}
+
+.sidebar button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:rgba(255,255,255,0.2);
+color:white;
+transition:0.3s;
+font-weight:bold;
+}
+
+.sidebar button:hover{
+background:white;
+color:#0d6efd;
+}
+
+/* CONTENT */
+
+.content{
+margin-left:240px;
+width:100%;
+padding:20px;
+}
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CARDS */
+
+.card-box{
+padding:25px;
+border-radius:20px;
+text-align:center;
+color:white;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+/* FORM */
+
+.form-box{
+background:white;
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+/* TABLE */
+
+.table-box{
+background:white;
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+overflow:auto;
+}
+
+/* MODAL */
+
+.modal-bg{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+.modal-box{
+background:white;
+width:350px;
+padding:20px;
+border-radius:20px;
+margin:100px auto;
+}
+
+/* CALENDAR */
+
+.calendar{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:10px;
+margin-top:20px;
+}
+
+.day{
+padding:15px;
+background:white;
+border-radius:10px;
+text-align:center;
+font-weight:bold;
+cursor:pointer;
+}
+
+.present{
+background:green !important;
+color:white;
+}
+
+.absent{
+background:red !important;
+color:white;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.main{
+flex-direction:column;
+}
+
+.sidebar{
+position:relative;
+width:100%;
+min-height:auto;
+}
+
+.content{
+margin-left:0;
+padding:10px;
+}
+
+.calendar{
+grid-template-columns:repeat(4,1fr);
+}
+
+.modal-box{
+width:90%;
+}
+
+}
+
+</style>
+</head>
+
+<body id="body">
+
+<!-- LOGIN -->
+
+<div class="login-page" id="loginPage">
+
+<div class="glass" style="width:350px;">
+
+<h2 class="text-center">
+EMS LOGIN
+</h2>
+
+<input type="text" id="username" class="form-control mt-4" placeholder="Username">
+
+<input type="password" id="password" class="form-control mt-3" placeholder="Password">
+
+<button class="btn btn-light w-100 mt-4" onclick="login()">
+Login
+</button>
+
+</div>
+
+</div>
+
+<!-- APP -->
+
+<div class="app" id="app">
+
+<div class="main">
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<h2>
+EMS PRO
+</h2>
+
+<button onclick="showPage('dashboard')">
+Dashboard
+</button>
+
+<button onclick="showPage('employees')">
+Employees
+</button>
+
+<button onclick="showPage('calendarPage')">
+Attendance
+</button>
+
+<button onclick="showPage('graphPage')">
+Graph
+</button>
+
+<button onclick="darkMode()">
+Dark Mode
+</button>
+
+<button onclick="logout()">
+Logout
+</button>
+
+</div>
+
+<!-- CONTENT -->
+
+<div class="content">
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="page active">
+
+<h2 class="text-white">
+Dashboard
+</h2>
+
+<div class="row mt-4">
+
+<div class="col-md-4 mt-3">
+
+<div class="card-box">
+
+<h1 id="totalEmp">
+0
+</h1>
+
+<p>
+Total Employees
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4 mt-3">
+
+<div class="card-box">
+
+<h1 id="presentEmp">
+0
+</h1>
+
+<p>
+Present Employees
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4 mt-3">
+
+<div class="card-box">
+
+<h1 id="salaryTotal">
+₹0
+</h1>
+
+<p>
+Final Salary
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- EMPLOYEES -->
+
+<div id="employees" class="page">
+
+<h2 class="text-white">
+Employees
+</h2>
+
+<div class="form-box">
+
+<div class="row">
+
+<div class="col-md-6">
+<input id="fname" class="form-control mt-3" placeholder="First Name">
+</div>
+
+<div class="col-md-6">
+<input id="lname" class="form-control mt-3" placeholder="Last Name">
+</div>
+
+<div class="col-md-6">
+<input id="email" class="form-control mt-3" placeholder="Email">
+</div>
+
+<div class="col-md-6">
+<input id="salary" class="form-control mt-3" placeholder="Salary">
+</div>
+
+</div>
+
+<button class="btn btn-primary w-100 mt-4" onclick="addEmployee()">
+Add Employee
+</button>
+
+</div>
+
+<div class="table-box">
+
+<input id="search" class="form-control" placeholder="Search Employee" onkeyup="renderEmployees()">
+
+<table class="table table-bordered mt-4">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>Name</th>
+<th>Email</th>
+<th>Salary</th>
+<th>Present</th>
+<th>Absent</th>
+<th>Final Salary</th>
+<th>Status</th>
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="employeeTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- CALENDAR -->
+
+<div id="calendarPage" class="page">
+
+<h2 class="text-white">
+Attendance Calendar
+</h2>
+
+<div class="calendar" id="calendar">
+
+</div>
+
+</div>
+
+<!-- GRAPH -->
+
+<div id="graphPage" class="page">
+
+<h2 class="text-white">
+Salary Graph
+</h2>
+
+<div class="form-box">
+
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MODAL -->
+
+<div class="modal-bg" id="modal">
+
+<div class="modal-box">
+
+<h3>
+Edit Employee
+</h3>
+
+<input id="editF" class="form-control mt-3">
+
+<input id="editL" class="form-control mt-3">
+
+<input id="editE" class="form-control mt-3">
+
+<input id="editS" class="form-control mt-3">
+
+<button class="btn btn-primary w-100 mt-3" onclick="saveEdit()">
+Save
+</button>
+
+<button class="btn btn-danger w-100 mt-2" onclick="closeModal()">
+Close
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+let editIndex = -1;
+
+function saveData(){
+
+localStorage.setItem(
+"employees",
+JSON.stringify(employees)
+);
+
+}
+
+/* LOGIN */
+
+function login(){
+
+if(
+username.value=="admin" &&
+password.value=="123"
+){
+
+document.getElementById("loginPage").style.display="none";
+
+document.getElementById("app").style.display="block";
+
+renderEmployees();
+
+updateDashboard();
+
+createCalendar();
+
+loadChart();
+
+}
+else{
+
+alert("Wrong Login");
+
+}
+
+}
+
+/* LOGOUT */
+
+function logout(){
+
+location.reload();
+
+}
+
+/* DARK MODE */
+
+function darkMode(){
+
+document.getElementById("body")
+.classList.toggle("dark");
+
+}
+
+/* PAGE */
+
+function showPage(id){
+
+let pages=document.querySelectorAll(".page");
+
+pages.forEach(page=>{
+
+page.classList.remove("active");
+
+});
+
+document.getElementById(id)
+.classList.add("active");
+
+}
+
+/* ADD EMPLOYEE */
+
+function addEmployee(){
+
+let emp={
+
+fname:fname.value,
+
+lname:lname.value,
+
+email:email.value,
+
+salary:+salary.value,
+
+present:0,
+
+absent:0,
+
+finalSalary:+salary.value,
+
+status:"Present"
+
+};
+
+employees.push(emp);
+
+saveData();
+
+renderEmployees();
+
+updateDashboard();
+
+loadChart();
+
+fname.value="";
+lname.value="";
+email.value="";
+salary.value="";
+
+}
+
+/* RENDER */
+
+function renderEmployees(){
+
+let value=search.value.toLowerCase();
+
+let output="";
+
+employees.forEach((emp,index)=>{
+
+let name=(emp.fname+" "+emp.lname).toLowerCase();
+
+if(
+name.includes(value) ||
+emp.email.toLowerCase().includes(value)
+){
+
+output+=`
+
+<tr>
+
+<td>${emp.fname} ${emp.lname}</td>
+
+<td>${emp.email}</td>
+
+<td>₹${emp.salary}</td>
+
+<td>${emp.present}</td>
+
+<td>${emp.absent}</td>
+
+<td>
+₹${Math.round(emp.finalSalary)}
+</td>
+
+<td>${emp.status}</td>
+
+<td>
+
+<button class='btn btn-success btn-sm'
+onclick='mark(${index},"Present")'>
+P
+</button>
+
+<button class='btn btn-warning btn-sm'
+onclick='mark(${index},"Absent")'>
+A
+</button>
+
+<button class='btn btn-primary btn-sm'
+onclick='editEmployee(${index})'>
+Edit
+</button>
+
+<button class='btn btn-danger btn-sm'
+onclick='deleteEmployee(${index})'>
+Delete
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+});
+
+employeeTable.innerHTML=output;
+
+}
+
+/* ATTENDANCE + AUTO SALARY */
+
+function mark(index,status){
+
+employees[index].status=status;
+
+if(status=="Present"){
+
+employees[index].present++;
+
+}
+else{
+
+employees[index].absent++;
+
+}
+
+/* SALARY CALCULATION */
+
+let oneDaySalary =
+employees[index].salary / 30;
+
+let deduction =
+employees[index].absent * oneDaySalary;
+
+employees[index].finalSalary =
+employees[index].salary - deduction;
+
+saveData();
+
+renderEmployees();
+
+updateDashboard();
+
+loadChart();
+
+}
+
+/* DELETE */
+
+function deleteEmployee(index){
+
+employees.splice(index,1);
+
+saveData();
+
+renderEmployees();
+
+updateDashboard();
+
+loadChart();
+
+}
+
+/* EDIT */
+
+function editEmployee(index){
+
+editIndex=index;
+
+editF.value=employees[index].fname;
+
+editL.value=employees[index].lname;
+
+editE.value=employees[index].email;
+
+editS.value=employees[index].salary;
+
+modal.style.display="block";
+
+}
+
+function saveEdit(){
+
+employees[editIndex].fname=editF.value;
+
+employees[editIndex].lname=editL.value;
+
+employees[editIndex].email=editE.value;
+
+employees[editIndex].salary=+editS.value;
+
+saveData();
+
+closeModal();
+
+renderEmployees();
+
+updateDashboard();
+
+loadChart();
+
+}
+
+function closeModal(){
+
+modal.style.display="none";
+
+}
+
+/* DASHBOARD */
+
+function updateDashboard(){
+
+totalEmp.innerText=employees.length;
+
+presentEmp.innerText=
+employees.filter(
+e=>e.status=="Present"
+).length;
+
+let total=0;
+
+employees.forEach(emp=>{
+
+total += emp.finalSalary;
+
+});
+
+salaryTotal.innerText=
+"₹"+Math.round(total);
+
+}
+
+/* CALENDAR */
+
+function createCalendar(){
+
+let html="";
+
+for(let i=1;i<=30;i++){
+
+html+=`
+<div class='day'
+onclick='toggleDay(this)'>
+${i}
+</div>
+`;
+
+}
+
+calendar.innerHTML=html;
+
+}
+
+function toggleDay(box){
+
+if(box.classList.contains("present")){
+
+box.classList.remove("present");
+
+box.classList.add("absent");
+
+}
+else if(box.classList.contains("absent")){
+
+box.classList.remove("absent");
+
+}
+else{
+
+box.classList.add("present");
+
+}
+
+}
+
+/* GRAPH */
+
+let chart;
+
+function loadChart(){
+
+let ctx=document.getElementById("chart");
+
+if(chart){
+
+chart.destroy();
+
+}
+
+chart=new Chart(ctx,{
+
+type:"bar",
+
+data:{
+
+labels:employees.map(e=>e.fname),
+
+datasets:[{
+
+label:"Final Salary",
+
+data:employees.map(
+e=>e.finalSalary
+),
+
+backgroundColor:[
+"#4facfe",
+"#00f2fe",
+"#43e97b",
+"#fa709a",
+"#f6d365"
+]
+
+}]
+
+}
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
